@@ -1,0 +1,1375 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#26735b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="课程记账本">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <title>课程记账本</title>
+  <style>
+    :root {
+      --bg: #f6f7f4;
+      --panel: #ffffff;
+      --ink: #1d2528;
+      --muted: #667276;
+      --line: #dce2df;
+      --green: #26735b;
+      --green-2: #e6f3ed;
+      --blue: #2866a6;
+      --blue-2: #e7f0fa;
+      --amber: #a26313;
+      --amber-2: #fff0d8;
+      --red: #b33b3b;
+      --red-2: #fde8e8;
+      --shadow: 0 10px 25px rgba(33, 45, 46, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      min-height: 38px;
+      border-radius: 6px;
+      padding: 8px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    button:hover { border-color: #aebbb7; }
+    button.primary { background: var(--green); color: white; border-color: var(--green); }
+    button.blue { background: var(--blue); color: white; border-color: var(--blue); }
+    button.danger { color: var(--red); border-color: #edb9b9; }
+    button.ghost { background: transparent; }
+    button.icon { width: 38px; padding: 8px; }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: white;
+      color: var(--ink);
+      padding: 9px 10px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(38, 115, 91, .13);
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 232px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    aside {
+      background: #1f2b2d;
+      color: white;
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .brand {
+      display: grid;
+      gap: 4px;
+      padding: 0 6px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, .14);
+    }
+
+    .brand strong {
+      font-size: 22px;
+      line-height: 1.2;
+    }
+
+    .brand span {
+      color: rgba(255, 255, 255, .66);
+      font-size: 13px;
+    }
+
+    nav {
+      display: grid;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      justify-content: flex-start;
+      background: transparent;
+      color: rgba(255, 255, 255, .78);
+      border-color: transparent;
+      width: 100%;
+    }
+
+    .nav-btn.active {
+      background: rgba(255, 255, 255, .12);
+      color: white;
+      border-color: rgba(255, 255, 255, .1);
+    }
+
+    .side-tools {
+      margin-top: auto;
+      display: grid;
+      gap: 8px;
+    }
+
+    .side-tools button {
+      justify-content: flex-start;
+      background: rgba(255, 255, 255, .08);
+      color: white;
+      border-color: rgba(255, 255, 255, .12);
+    }
+
+    main {
+      min-width: 0;
+      padding: 24px;
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+
+    h1 {
+      font-size: 26px;
+      line-height: 1.25;
+    }
+
+    .subtle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 5px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(160px, 1fr));
+      gap: 12px;
+    }
+
+    .metric {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      min-height: 96px;
+      display: grid;
+      align-content: space-between;
+      gap: 8px;
+    }
+
+    .metric .label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .metric .value {
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .metric.green { background: var(--green-2); }
+    .metric.blue { background: var(--blue-2); }
+    .metric.amber { background: var(--amber-2); }
+    .metric.red { background: var(--red-2); }
+
+    .band {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .band-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .band-head h2 { font-size: 17px; }
+
+    .filters {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 1.4fr repeat(4, minmax(130px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+      font-size: 14px;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: #fbfcfb;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge.green { color: var(--green); background: var(--green-2); }
+    .badge.blue { color: var(--blue); background: var(--blue-2); }
+    .badge.amber { color: var(--amber); background: var(--amber-2); }
+    .badge.red { color: var(--red); background: var(--red-2); }
+    .badge.gray { color: #59666a; background: #eef1f0; }
+
+    .form-grid {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .form-grid .wide { grid-column: span 2; }
+    .form-grid .full { grid-column: 1 / -1; }
+
+    .form-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .empty {
+      padding: 36px 18px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .hidden { display: none !important; }
+
+    dialog {
+      width: min(760px, calc(100vw - 28px));
+      border: 0;
+      border-radius: 8px;
+      padding: 0;
+      box-shadow: 0 30px 70px rgba(20, 28, 30, .28);
+    }
+
+    dialog::backdrop {
+      background: rgba(18, 28, 31, .46);
+    }
+
+    .dialog-body {
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: #1f2b2d;
+      color: white;
+      padding: 12px 14px;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: .2s ease;
+      max-width: min(360px, calc(100vw - 36px));
+      z-index: 10;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .install-card {
+      background: #eef6f1;
+      border: 1px solid #c7ded3;
+      border-radius: 8px;
+      padding: 13px 14px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .install-card strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 3px;
+    }
+
+    .install-card p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .install-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .student-panel {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .student-item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 13px;
+      display: grid;
+      gap: 10px;
+      min-height: 145px;
+    }
+
+    .student-top {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .student-name {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .student-meta {
+      display: grid;
+      gap: 4px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .inline-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .inline-kpis span {
+      display: grid;
+      gap: 3px;
+      color: var(--muted);
+      background: #f7f9f8;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 7px;
+    }
+
+    .inline-kpis strong {
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 960px) {
+      .app-shell { grid-template-columns: 1fr; }
+      aside {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        padding: 12px;
+        gap: 10px;
+      }
+      .brand {
+        padding: 0;
+        border-bottom: 0;
+      }
+      nav {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .nav-btn {
+        justify-content: center;
+        padding: 8px 6px;
+      }
+      .side-tools {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-top: 0;
+      }
+      .side-tools button { justify-content: center; }
+      main { padding: 16px; }
+      .stats { grid-template-columns: repeat(2, minmax(140px, 1fr)); }
+      .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filters label:first-child { grid-column: 1 / -1; }
+      .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .student-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 620px) {
+      .topbar { grid-template-columns: 1fr; }
+      .toolbar { justify-content: stretch; }
+      .toolbar button { flex: 1; }
+      .install-card { grid-template-columns: 1fr; }
+      .install-actions { justify-content: stretch; }
+      .install-actions button { flex: 1; }
+      nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stats, .filters, .form-grid, .student-panel { grid-template-columns: 1fr; }
+      .form-grid .wide { grid-column: 1; }
+      .inline-kpis { grid-template-columns: 1fr; }
+      h1 { font-size: 23px; }
+      .metric .value { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside>
+      <div class="brand">
+        <strong>课程记账本</strong>
+        <span>独立物理老师的课时与收款台账</span>
+      </div>
+      <nav aria-label="主导航">
+        <button class="nav-btn active" data-view="dashboard" title="总览"><span aria-hidden="true">⌂</span>总览</button>
+        <button class="nav-btn" data-view="lessons" title="课时"><span aria-hidden="true">◷</span>课时</button>
+        <button class="nav-btn" data-view="payments" title="收款"><span aria-hidden="true">¥</span>收款</button>
+        <button class="nav-btn" data-view="students" title="学生"><span aria-hidden="true">◎</span>学生</button>
+      </nav>
+      <div class="side-tools">
+        <button id="exportBtn" title="导出数据"><span aria-hidden="true">⇩</span>导出</button>
+        <button id="importBtn" title="导入备份"><span aria-hidden="true">⇧</span>导入</button>
+        <input id="importFile" class="sr-only" type="file" accept="application/json">
+      </div>
+    </aside>
+
+    <main>
+      <section class="topbar">
+        <div>
+          <h1 id="pageTitle">总览</h1>
+          <p class="subtle" id="pageSubtitle">今天也把课时和钱款记清楚。</p>
+        </div>
+        <div class="toolbar">
+          <button class="primary" id="quickLessonBtn"><span aria-hidden="true">＋</span>记一节课</button>
+          <button class="blue" id="quickPaymentBtn"><span aria-hidden="true">＋</span>记一笔收款</button>
+        </div>
+      </section>
+
+      <section class="install-card hidden" id="installCard" aria-live="polite">
+        <div>
+          <strong id="installTitle">安装到手机桌面</strong>
+          <p id="installText">安装后可以像 App 一样从桌面打开，并在离线时继续查看和记录本机数据。</p>
+        </div>
+        <div class="install-actions">
+          <button class="primary" id="installAppBtn">安装</button>
+          <button class="icon ghost" id="dismissInstallBtn" title="关闭">×</button>
+        </div>
+      </section>
+
+      <section class="stats" aria-label="关键统计">
+        <div class="metric green">
+          <span class="label">本月应收</span>
+          <span class="value" id="monthEarned">¥0</span>
+        </div>
+        <div class="metric blue">
+          <span class="label">本月实收</span>
+          <span class="value" id="monthPaid">¥0</span>
+        </div>
+        <div class="metric amber">
+          <span class="label">未结余额</span>
+          <span class="value" id="unsettled">¥0</span>
+        </div>
+        <div class="metric red">
+          <span class="label">待确认课时</span>
+          <span class="value" id="pendingLessons">0</span>
+        </div>
+      </section>
+
+      <section class="band" id="dashboardView">
+        <div class="band-head">
+          <h2>近期流水</h2>
+          <button id="seedBtn" class="ghost">载入示例</button>
+        </div>
+        <div class="filters">
+          <label>搜索
+            <input id="searchInput" placeholder="学生、课程、备注">
+          </label>
+          <label>学生
+            <select id="studentFilter"></select>
+          </label>
+          <label>类型
+            <select id="typeFilter">
+              <option value="all">全部</option>
+              <option value="lesson">课时</option>
+              <option value="payment">收款</option>
+            </select>
+          </label>
+          <label>开始日期
+            <input id="fromFilter" type="date">
+          </label>
+          <label>结束日期
+            <input id="toFilter" type="date">
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>日期</th>
+                <th>学生</th>
+                <th>事项</th>
+                <th>课时</th>
+                <th>金额</th>
+                <th>状态</th>
+                <th>备注</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="activityBody"></tbody>
+          </table>
+        </div>
+        <div class="empty hidden" id="activityEmpty">暂无记录。</div>
+      </section>
+
+      <section class="band hidden" id="lessonsView">
+        <div class="band-head">
+          <h2>课时记录</h2>
+          <button class="primary" data-open="lesson"><span aria-hidden="true">＋</span>新增课时</button>
+        </div>
+        <form class="form-grid" id="lessonForm">
+          <input type="hidden" name="id">
+          <label>学生
+            <select name="studentId" required></select>
+          </label>
+          <label>上课日期
+            <input name="date" type="date" required>
+          </label>
+          <label>课程主题
+            <input name="topic" placeholder="例如：电场强度与电势" required>
+          </label>
+          <label>课时数
+            <input name="hours" type="number" min="0.25" step="0.25" value="2" required>
+          </label>
+          <label>单价
+            <input name="rate" type="number" min="0" step="1" required>
+          </label>
+          <label>状态
+            <select name="status">
+              <option value="done">已完成</option>
+              <option value="pending">待确认</option>
+              <option value="cancelled">已取消</option>
+            </select>
+          </label>
+          <label class="wide">备注
+            <input name="note" placeholder="作业、调课、家长沟通">
+          </label>
+          <div class="form-actions">
+            <button type="reset">清空</button>
+            <button class="primary" type="submit">保存课时</button>
+          </div>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>日期</th>
+                <th>学生</th>
+                <th>主题</th>
+                <th>课时</th>
+                <th>单价</th>
+                <th>应收</th>
+                <th>状态</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="lessonBody"></tbody>
+          </table>
+        </div>
+        <div class="empty hidden" id="lessonEmpty">还没有课时记录。</div>
+      </section>
+
+      <section class="band hidden" id="paymentsView">
+        <div class="band-head">
+          <h2>收款记录</h2>
+          <button class="blue" data-open="payment"><span aria-hidden="true">＋</span>新增收款</button>
+        </div>
+        <form class="form-grid" id="paymentForm">
+          <input type="hidden" name="id">
+          <label>学生
+            <select name="studentId" required></select>
+          </label>
+          <label>收款日期
+            <input name="date" type="date" required>
+          </label>
+          <label>金额
+            <input name="amount" type="number" min="0" step="1" required>
+          </label>
+          <label>方式
+            <select name="method">
+              <option value="微信">微信</option>
+              <option value="支付宝">支付宝</option>
+              <option value="银行转账">银行转账</option>
+              <option value="现金">现金</option>
+              <option value="其他">其他</option>
+            </select>
+          </label>
+          <label class="wide">备注
+            <input name="note" placeholder="例如：预付 10 课时">
+          </label>
+          <div class="form-actions">
+            <button type="reset">清空</button>
+            <button class="blue" type="submit">保存收款</button>
+          </div>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>日期</th>
+                <th>学生</th>
+                <th>金额</th>
+                <th>方式</th>
+                <th>备注</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="paymentBody"></tbody>
+          </table>
+        </div>
+        <div class="empty hidden" id="paymentEmpty">还没有收款记录。</div>
+      </section>
+
+      <section class="band hidden" id="studentsView">
+        <div class="band-head">
+          <h2>学生档案</h2>
+          <button class="primary" data-open="student"><span aria-hidden="true">＋</span>新增学生</button>
+        </div>
+        <form class="form-grid" id="studentForm">
+          <input type="hidden" name="id">
+          <label>姓名
+            <input name="name" required placeholder="学生姓名">
+          </label>
+          <label>年级
+            <select name="grade">
+              <option>高一</option>
+              <option>高二</option>
+              <option>高三</option>
+              <option>初三</option>
+              <option>其他</option>
+            </select>
+          </label>
+          <label>默认单价
+            <input name="rate" type="number" min="0" step="1" value="300" required>
+          </label>
+          <label>联系电话
+            <input name="phone" placeholder="家长或学生电话">
+          </label>
+          <label class="wide">学校
+            <input name="school" placeholder="学校或校区">
+          </label>
+          <label class="wide">备注
+            <input name="note" placeholder="学习目标、排课偏好、薄弱模块">
+          </label>
+          <div class="form-actions">
+            <button type="reset">清空</button>
+            <button class="primary" type="submit">保存学生</button>
+          </div>
+        </form>
+        <div class="student-panel" id="studentPanel"></div>
+        <div class="empty hidden" id="studentEmpty">先添加一个学生，然后开始记课时。</div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="confirmDialog">
+    <div class="band-head">
+      <h2 id="confirmTitle">确认操作</h2>
+      <button class="icon ghost" id="closeConfirm" title="关闭">×</button>
+    </div>
+    <div class="dialog-body">
+      <p id="confirmText"></p>
+      <div class="form-actions">
+        <button id="cancelConfirm">取消</button>
+        <button class="danger" id="okConfirm">删除</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const STORE_KEY = "physics-course-ledger-v1";
+    const INSTALL_DISMISSED_KEY = "physics-course-ledger-install-dismissed";
+    const today = () => new Date().toISOString().slice(0, 10);
+    const yuan = value => `¥${Math.round(Number(value || 0)).toLocaleString("zh-CN")}`;
+    const uid = prefix => `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+
+    const state = loadState();
+    let currentView = "dashboard";
+    let pendingDelete = null;
+    let deferredInstallPrompt = null;
+
+    const el = {
+      pageTitle: document.querySelector("#pageTitle"),
+      pageSubtitle: document.querySelector("#pageSubtitle"),
+      nav: document.querySelectorAll(".nav-btn"),
+      views: {
+        dashboard: document.querySelector("#dashboardView"),
+        lessons: document.querySelector("#lessonsView"),
+        payments: document.querySelector("#paymentsView"),
+        students: document.querySelector("#studentsView")
+      },
+      forms: {
+        lesson: document.querySelector("#lessonForm"),
+        payment: document.querySelector("#paymentForm"),
+        student: document.querySelector("#studentForm")
+      },
+      selects: document.querySelectorAll('select[name="studentId"], #studentFilter'),
+      search: document.querySelector("#searchInput"),
+      studentFilter: document.querySelector("#studentFilter"),
+      typeFilter: document.querySelector("#typeFilter"),
+      fromFilter: document.querySelector("#fromFilter"),
+      toFilter: document.querySelector("#toFilter"),
+      toast: document.querySelector("#toast"),
+      installCard: document.querySelector("#installCard"),
+      installTitle: document.querySelector("#installTitle"),
+      installText: document.querySelector("#installText"),
+      installAppBtn: document.querySelector("#installAppBtn"),
+      confirmDialog: document.querySelector("#confirmDialog")
+    };
+
+    function loadState() {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return { students: [], lessons: [], payments: [] };
+      try {
+        const parsed = JSON.parse(raw);
+        return {
+          students: Array.isArray(parsed.students) ? parsed.students : [],
+          lessons: Array.isArray(parsed.lessons) ? parsed.lessons : [],
+          payments: Array.isArray(parsed.payments) ? parsed.payments : []
+        };
+      } catch {
+        return { students: [], lessons: [], payments: [] };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(message) {
+      el.toast.textContent = message;
+      el.toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => el.toast.classList.remove("show"), 2200);
+    }
+
+    function setupPwa() {
+      const dismissed = localStorage.getItem(INSTALL_DISMISSED_KEY) === "true";
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+      const isFile = window.location.protocol === "file:";
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+      if ("serviceWorker" in navigator && !isFile) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js")
+            .then(() => showToast("离线缓存已准备好"))
+            .catch(() => showToast("离线缓存注册失败，请用 localhost 或 HTTPS 打开"));
+        });
+      }
+
+      if (isStandalone || dismissed) return;
+
+      if (isFile) {
+        showInstallCard(
+          "PWA 已准备好",
+          "当前是 file:// 打开，手机安装需要先通过 localhost 或 HTTPS 链接访问。部署后即可添加到主屏幕。",
+          false
+        );
+        return;
+      }
+
+      if (isIos) {
+        showInstallCard(
+          "添加到 iPhone 主屏幕",
+          "在 Safari 中点分享按钮，然后选择“添加到主屏幕”。之后就能像 App 一样打开。",
+          false
+        );
+      }
+
+      window.addEventListener("beforeinstallprompt", event => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        showInstallCard(
+          "安装到手机桌面",
+          "安装后可以像 App 一样从桌面打开，并在离线时继续查看和记录本机数据。",
+          true
+        );
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        el.installCard.classList.add("hidden");
+        showToast("课程记账本已安装");
+      });
+    }
+
+    function showInstallCard(title, text, canInstall) {
+      el.installTitle.textContent = title;
+      el.installText.textContent = text;
+      el.installAppBtn.classList.toggle("hidden", !canInstall);
+      el.installCard.classList.remove("hidden");
+    }
+
+    function studentName(id) {
+      return state.students.find(student => student.id === id)?.name || "未命名";
+    }
+
+    function studentRate(id) {
+      return Number(state.students.find(student => student.id === id)?.rate || 0);
+    }
+
+    function lessonAmount(lesson) {
+      if (lesson.status === "cancelled") return 0;
+      return Number(lesson.hours || 0) * Number(lesson.rate || 0);
+    }
+
+    function setView(view) {
+      currentView = view;
+      const titles = {
+        dashboard: ["总览", "快速核对近期课程、收款和欠费。"],
+        lessons: ["课时记录", "记录每一次物理课的主题、课时和应收。"],
+        payments: ["收款记录", "记录预收、结课收款和付款方式。"],
+        students: ["学生档案", "维护默认单价、联系方式和学习备注。"]
+      };
+      el.pageTitle.textContent = titles[view][0];
+      el.pageSubtitle.textContent = titles[view][1];
+      Object.entries(el.views).forEach(([name, node]) => node.classList.toggle("hidden", name !== view));
+      el.nav.forEach(btn => btn.classList.toggle("active", btn.dataset.view === view));
+    }
+
+    function renderSelects() {
+      const previousFilter = el.studentFilter.value || "all";
+      const studentOptions = state.students
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name, "zh-CN"))
+        .map(student => `<option value="${student.id}">${escapeHtml(student.name)} · ${escapeHtml(student.grade || "")}</option>`)
+        .join("");
+      document.querySelectorAll('select[name="studentId"]').forEach(select => {
+        const previous = select.value;
+        select.innerHTML = studentOptions || '<option value="">请先添加学生</option>';
+        if ([...select.options].some(option => option.value === previous)) select.value = previous;
+      });
+      el.studentFilter.innerHTML = `<option value="all">全部学生</option>${studentOptions}`;
+      if ([...el.studentFilter.options].some(option => option.value === previousFilter)) {
+        el.studentFilter.value = previousFilter;
+      }
+    }
+
+    function renderStats() {
+      const now = new Date();
+      const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      const monthEarned = state.lessons
+        .filter(lesson => lesson.date?.startsWith(monthKey))
+        .reduce((sum, lesson) => sum + lessonAmount(lesson), 0);
+      const monthPaid = state.payments
+        .filter(payment => payment.date?.startsWith(monthKey))
+        .reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+      const totalEarned = state.lessons.reduce((sum, lesson) => sum + lessonAmount(lesson), 0);
+      const totalPaid = state.payments.reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+      document.querySelector("#monthEarned").textContent = yuan(monthEarned);
+      document.querySelector("#monthPaid").textContent = yuan(monthPaid);
+      document.querySelector("#unsettled").textContent = yuan(totalEarned - totalPaid);
+      document.querySelector("#pendingLessons").textContent = state.lessons.filter(lesson => lesson.status === "pending").length;
+    }
+
+    function renderActivity() {
+      const query = el.search.value.trim().toLowerCase();
+      const studentId = el.studentFilter.value;
+      const type = el.typeFilter.value;
+      const from = el.fromFilter.value;
+      const to = el.toFilter.value;
+      const rows = [
+        ...state.lessons.map(lesson => ({
+          kind: "lesson",
+          id: lesson.id,
+          date: lesson.date,
+          studentId: lesson.studentId,
+          item: lesson.topic,
+          hours: lesson.hours,
+          amount: lessonAmount(lesson),
+          status: lesson.status,
+          note: lesson.note
+        })),
+        ...state.payments.map(payment => ({
+          kind: "payment",
+          id: payment.id,
+          date: payment.date,
+          studentId: payment.studentId,
+          item: `收款 · ${payment.method}`,
+          hours: "",
+          amount: Number(payment.amount || 0),
+          status: "paid",
+          note: payment.note
+        }))
+      ].filter(row => {
+        const haystack = `${studentName(row.studentId)} ${row.item} ${row.note}`.toLowerCase();
+        return (!query || haystack.includes(query))
+          && (studentId === "all" || row.studentId === studentId)
+          && (type === "all" || row.kind === type)
+          && (!from || row.date >= from)
+          && (!to || row.date <= to);
+      }).sort((a, b) => b.date.localeCompare(a.date));
+
+      const body = document.querySelector("#activityBody");
+      body.innerHTML = rows.map(row => `
+        <tr>
+          <td>${escapeHtml(row.date)}</td>
+          <td>${escapeHtml(studentName(row.studentId))}</td>
+          <td>${row.kind === "lesson" ? '<span class="badge green">课时</span>' : '<span class="badge blue">收款</span>'} ${escapeHtml(row.item || "")}</td>
+          <td>${row.hours ? `${Number(row.hours)} h` : "—"}</td>
+          <td>${row.kind === "payment" ? "+" : ""}${yuan(row.amount)}</td>
+          <td>${statusBadge(row.status)}</td>
+          <td>${escapeHtml(row.note || "")}</td>
+          <td><div class="actions">${actionButtons(row.kind, row.id)}</div></td>
+        </tr>
+      `).join("");
+      document.querySelector("#activityEmpty").classList.toggle("hidden", rows.length > 0);
+    }
+
+    function renderLessons() {
+      const body = document.querySelector("#lessonBody");
+      const lessons = state.lessons.slice().sort((a, b) => b.date.localeCompare(a.date));
+      body.innerHTML = lessons.map(lesson => `
+        <tr>
+          <td>${escapeHtml(lesson.date)}</td>
+          <td>${escapeHtml(studentName(lesson.studentId))}</td>
+          <td>${escapeHtml(lesson.topic)}</td>
+          <td>${Number(lesson.hours)} h</td>
+          <td>${yuan(lesson.rate)}</td>
+          <td>${yuan(lessonAmount(lesson))}</td>
+          <td>${statusBadge(lesson.status)}</td>
+          <td><div class="actions">${actionButtons("lesson", lesson.id)}</div></td>
+        </tr>
+      `).join("");
+      document.querySelector("#lessonEmpty").classList.toggle("hidden", lessons.length > 0);
+    }
+
+    function renderPayments() {
+      const body = document.querySelector("#paymentBody");
+      const payments = state.payments.slice().sort((a, b) => b.date.localeCompare(a.date));
+      body.innerHTML = payments.map(payment => `
+        <tr>
+          <td>${escapeHtml(payment.date)}</td>
+          <td>${escapeHtml(studentName(payment.studentId))}</td>
+          <td>${yuan(payment.amount)}</td>
+          <td>${escapeHtml(payment.method)}</td>
+          <td>${escapeHtml(payment.note || "")}</td>
+          <td><div class="actions">${actionButtons("payment", payment.id)}</div></td>
+        </tr>
+      `).join("");
+      document.querySelector("#paymentEmpty").classList.toggle("hidden", payments.length > 0);
+    }
+
+    function renderStudents() {
+      const panel = document.querySelector("#studentPanel");
+      const students = state.students.slice().sort((a, b) => a.name.localeCompare(b.name, "zh-CN"));
+      panel.innerHTML = students.map(student => {
+        const earned = state.lessons.filter(lesson => lesson.studentId === student.id).reduce((sum, lesson) => sum + lessonAmount(lesson), 0);
+        const paid = state.payments.filter(payment => payment.studentId === student.id).reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+        const hours = state.lessons.filter(lesson => lesson.studentId === student.id && lesson.status !== "cancelled").reduce((sum, lesson) => sum + Number(lesson.hours || 0), 0);
+        const balance = earned - paid;
+        return `
+          <article class="student-item">
+            <div class="student-top">
+              <div>
+                <div class="student-name">${escapeHtml(student.name)}</div>
+                <div class="student-meta">
+                  <span>${escapeHtml(student.grade || "")} · ${yuan(student.rate)}/课时</span>
+                  <span>${escapeHtml(student.school || "未填写学校")}</span>
+                  <span>${escapeHtml(student.phone || "未填写电话")}</span>
+                </div>
+              </div>
+              ${balance > 0 ? '<span class="badge amber">欠费</span>' : '<span class="badge green">正常</span>'}
+            </div>
+            <div class="inline-kpis">
+              <span>累计课时<strong>${Number(hours.toFixed(2))} h</strong></span>
+              <span>已收<strong>${yuan(paid)}</strong></span>
+              <span>余额<strong>${yuan(balance)}</strong></span>
+            </div>
+            <div class="student-meta">${escapeHtml(student.note || "")}</div>
+            <div class="actions">${actionButtons("student", student.id)}</div>
+          </article>
+        `;
+      }).join("");
+      document.querySelector("#studentEmpty").classList.toggle("hidden", students.length > 0);
+    }
+
+    function statusBadge(status) {
+      const map = {
+        done: ["已完成", "green"],
+        pending: ["待确认", "amber"],
+        cancelled: ["已取消", "gray"],
+        paid: ["已收", "blue"]
+      };
+      const [text, color] = map[status] || ["未知", "gray"];
+      return `<span class="badge ${color}">${text}</span>`;
+    }
+
+    function actionButtons(kind, id) {
+      return `
+        <button class="icon" data-edit="${kind}:${id}" title="编辑">✎</button>
+        <button class="icon danger" data-delete="${kind}:${id}" title="删除">×</button>
+      `;
+    }
+
+    function renderAll() {
+      renderSelects();
+      renderStats();
+      renderActivity();
+      renderLessons();
+      renderPayments();
+      renderStudents();
+    }
+
+    function saveAndRender(message) {
+      saveState();
+      renderAll();
+      if (message) showToast(message);
+    }
+
+    function upsert(collection, item) {
+      const index = collection.findIndex(existing => existing.id === item.id);
+      if (index >= 0) collection[index] = item;
+      else collection.push(item);
+    }
+
+    function bindForms() {
+      el.forms.student.addEventListener("submit", event => {
+        event.preventDefault();
+        const data = Object.fromEntries(new FormData(event.currentTarget));
+        upsert(state.students, {
+          id: data.id || uid("stu"),
+          name: data.name.trim(),
+          grade: data.grade,
+          rate: Number(data.rate),
+          phone: data.phone.trim(),
+          school: data.school.trim(),
+          note: data.note.trim()
+        });
+        event.currentTarget.reset();
+        saveAndRender("学生已保存");
+      });
+
+      el.forms.lesson.addEventListener("submit", event => {
+        event.preventDefault();
+        const data = Object.fromEntries(new FormData(event.currentTarget));
+        if (!data.studentId) return showToast("请先添加学生");
+        upsert(state.lessons, {
+          id: data.id || uid("les"),
+          studentId: data.studentId,
+          date: data.date,
+          topic: data.topic.trim(),
+          hours: Number(data.hours),
+          rate: Number(data.rate),
+          status: data.status,
+          note: data.note.trim()
+        });
+        event.currentTarget.reset();
+        setDefaultDates();
+        saveAndRender("课时已保存");
+      });
+
+      el.forms.payment.addEventListener("submit", event => {
+        event.preventDefault();
+        const data = Object.fromEntries(new FormData(event.currentTarget));
+        if (!data.studentId) return showToast("请先添加学生");
+        upsert(state.payments, {
+          id: data.id || uid("pay"),
+          studentId: data.studentId,
+          date: data.date,
+          amount: Number(data.amount),
+          method: data.method,
+          note: data.note.trim()
+        });
+        event.currentTarget.reset();
+        setDefaultDates();
+        saveAndRender("收款已保存");
+      });
+
+      el.forms.lesson.studentId.addEventListener("change", event => {
+        el.forms.lesson.rate.value = studentRate(event.target.value) || el.forms.lesson.rate.value;
+      });
+    }
+
+    function editItem(kind, id) {
+      const collection = getCollection(kind);
+      const item = collection.find(entry => entry.id === id);
+      if (!item) return;
+      if (kind === "student") {
+        fillForm(el.forms.student, item);
+        setView("students");
+      }
+      if (kind === "lesson") {
+        fillForm(el.forms.lesson, item);
+        setView("lessons");
+      }
+      if (kind === "payment") {
+        fillForm(el.forms.payment, item);
+        setView("payments");
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function fillForm(form, item) {
+      Object.entries(item).forEach(([key, value]) => {
+        if (form.elements[key]) form.elements[key].value = value;
+      });
+    }
+
+    function requestDelete(kind, id) {
+      pendingDelete = { kind, id };
+      const label = { student: "学生档案", lesson: "课时记录", payment: "收款记录" }[kind];
+      document.querySelector("#confirmText").textContent = `确定删除这条${label}吗？`;
+      el.confirmDialog.showModal();
+    }
+
+    function deletePending() {
+      if (!pendingDelete) return;
+      const collection = getCollection(pendingDelete.kind);
+      const index = collection.findIndex(item => item.id === pendingDelete.id);
+      if (index >= 0) collection.splice(index, 1);
+      if (pendingDelete.kind === "student") {
+        state.lessons = state.lessons.filter(lesson => lesson.studentId !== pendingDelete.id);
+        state.payments = state.payments.filter(payment => payment.studentId !== pendingDelete.id);
+      }
+      pendingDelete = null;
+      el.confirmDialog.close();
+      saveAndRender("已删除");
+    }
+
+    function getCollection(kind) {
+      return kind === "lesson" ? state.lessons : kind === "payment" ? state.payments : state.students;
+    }
+
+    function exportData() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        app: "课程记账本",
+        ...state
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `课程记账本备份-${today()}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast("备份已导出");
+    }
+
+    function importData(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed.students) || !Array.isArray(parsed.lessons) || !Array.isArray(parsed.payments)) {
+            throw new Error("invalid");
+          }
+          state.students = parsed.students;
+          state.lessons = parsed.lessons;
+          state.payments = parsed.payments;
+          saveAndRender("备份已导入");
+        } catch {
+          showToast("导入失败，请选择正确的 JSON 备份");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function seedData() {
+      if (state.students.length || state.lessons.length || state.payments.length) {
+        showToast("已有数据时不会覆盖示例");
+        return;
+      }
+      const a = uid("stu");
+      const b = uid("stu");
+      state.students.push(
+        { id: a, name: "林同学", grade: "高二", rate: 320, phone: "13800000000", school: "市一中", note: "目标：期末电磁学稳定 85+" },
+        { id: b, name: "周同学", grade: "高三", rate: 420, phone: "13900000000", school: "实验中学", note: "一轮复习，力学模型薄弱" }
+      );
+      state.lessons.push(
+        { id: uid("les"), studentId: a, date: today(), topic: "闭合电路欧姆定律", hours: 2, rate: 320, status: "done", note: "下次讲实验题" },
+        { id: uid("les"), studentId: b, date: today(), topic: "动量守恒综合题", hours: 2.5, rate: 420, status: "pending", note: "等待家长确认加课" }
+      );
+      state.payments.push(
+        { id: uid("pay"), studentId: a, date: today(), amount: 1000, method: "微信", note: "预付课时费" }
+      );
+      saveAndRender("示例数据已载入");
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function setDefaultDates() {
+      document.querySelectorAll('input[type="date"]').forEach(input => {
+        if (!input.value && !input.id.includes("Filter")) input.value = today();
+      });
+      if (!el.forms.lesson.rate.value && el.forms.lesson.studentId.value) {
+        el.forms.lesson.rate.value = studentRate(el.forms.lesson.studentId.value);
+      }
+    }
+
+    document.addEventListener("click", event => {
+      const nav = event.target.closest("[data-view]");
+      if (nav) setView(nav.dataset.view);
+
+      const open = event.target.closest("[data-open]");
+      if (open) setView(`${open.dataset.open}s`);
+
+      const edit = event.target.closest("[data-edit]");
+      if (edit) {
+        const [kind, id] = edit.dataset.edit.split(":");
+        editItem(kind, id);
+      }
+
+      const remove = event.target.closest("[data-delete]");
+      if (remove) {
+        const [kind, id] = remove.dataset.delete.split(":");
+        requestDelete(kind, id);
+      }
+    });
+
+    document.querySelector("#quickLessonBtn").addEventListener("click", () => setView("lessons"));
+    document.querySelector("#quickPaymentBtn").addEventListener("click", () => setView("payments"));
+    document.querySelector("#installAppBtn").addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      el.installCard.classList.add("hidden");
+    });
+    document.querySelector("#dismissInstallBtn").addEventListener("click", () => {
+      localStorage.setItem(INSTALL_DISMISSED_KEY, "true");
+      el.installCard.classList.add("hidden");
+    });
+    document.querySelector("#seedBtn").addEventListener("click", seedData);
+    document.querySelector("#exportBtn").addEventListener("click", exportData);
+    document.querySelector("#importBtn").addEventListener("click", () => document.querySelector("#importFile").click());
+    document.querySelector("#importFile").addEventListener("change", event => {
+      const file = event.target.files[0];
+      if (file) importData(file);
+      event.target.value = "";
+    });
+
+    [el.search, el.studentFilter, el.typeFilter, el.fromFilter, el.toFilter].forEach(node => {
+      node.addEventListener("input", renderActivity);
+      node.addEventListener("change", renderActivity);
+    });
+
+    document.querySelector("#okConfirm").addEventListener("click", deletePending);
+    document.querySelector("#cancelConfirm").addEventListener("click", () => el.confirmDialog.close());
+    document.querySelector("#closeConfirm").addEventListener("click", () => el.confirmDialog.close());
+
+    bindForms();
+    setupPwa();
+    renderAll();
+    setDefaultDates();
+  </script>
+</body>
+</html>
